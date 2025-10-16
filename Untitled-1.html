@@ -21,13 +21,13 @@ h2{margin-top:0}
 .chatbox{height:220px;overflow:auto;background:#111318;border-radius:8px;padding:8px;margin-bottom:8px;}
 .msg{margin-bottom:4px;font-size:14px;}
 .small{color:#9aa0a6;font-size:13px;}
-iframe,audio{width:100%;border:none;border-radius:8px;margin-top:6px;}
+iframe{width:100%;border:none;border-radius:8px;margin-top:6px;aspect-ratio:16/9;}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">JamRoom Demo</div>
-  <div class="small">Offline verzió (saját gépen működik)</div>
+  <div class="small">GitHub Pages verzió 🎵</div>
 </header>
 
 <main>
@@ -50,14 +50,8 @@ iframe,audio{width:100%;border:none;border-radius:8px;margin-top:6px;}
     <h2>Lejátszó</h2>
     <div id="now"><b>Nincs lejátszás</b></div>
     <div id="embed"></div>
-    <div style="margin-top:10px;">
-      <button class="btn" id="play">▶️ Play</button>
-      <button class="outline" id="pause">⏸ Pause</button>
-    </div>
     <hr style="border:none;border-top:1px solid #333;margin:14px 0;">
     <h3>Új zene hozzáadása</h3>
-    <input type="file" id="file" accept="audio/*">
-    <button class="outline" id="addFile">Feltöltés</button>
     <input id="url" placeholder="YouTube / Spotify / Apple Music link">
     <button class="btn" id="addLink">Hozzáadás</button>
     <h3>Lejátszási lista</h3>
@@ -74,43 +68,33 @@ const room=document.getElementById('room');
 const create=document.getElementById('create');
 const link=document.getElementById('link');
 const queueDiv=document.getElementById('queue');
-const addFile=document.getElementById('addFile');
 const addLink=document.getElementById('addLink');
-const file=document.getElementById('file');
 const url=document.getElementById('url');
 const now=document.getElementById('now');
 const embed=document.getElementById('embed');
-const play=document.getElementById('play');
-const pause=document.getElementById('pause');
 
 let queue=[],current=null;
 
 function addMsg(t){const n=nameInput.value||'Anon';const d=document.createElement('div');d.className='msg';d.innerHTML='<b>'+n+':</b> '+t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
 send.onclick=()=>{if(msg.value.trim()==='')return;addMsg(msg.value);msg.value='';};
 
-create.onclick=()=>{const r=room.value||'jam';const u=location.origin+location.pathname+'?room='+encodeURIComponent(r);link.innerHTML='🔗 Meghívó link: <a href="'+u+'">'+u+'</a>';addMsg('🟢 Lobby "'+r+'" létrehozva! (csak helyi szimuláció)');};
+create.onclick=()=>{const r=room.value||'jam';const u=location.origin+location.pathname+'?room='+encodeURIComponent(r);link.innerHTML='🔗 Meghívó link: <a href="'+u+'">'+u+'</a>';addMsg('🟢 Lobby "'+r+'" létrehozva! (vizuális mód)');};
 
 function renderQueue(){queueDiv.innerHTML='';queue.forEach((t,i)=>{const div=document.createElement('div');div.className='track';div.innerHTML='<span>'+t.title+'</span>';const b=document.createElement('button');b.textContent='Lejátszás';b.className='outline';b.onclick=()=>playTrack(i);div.appendChild(b);queueDiv.appendChild(div);});}
 
-function playTrack(i){current=queue[i];now.innerHTML='🎵 Most szól: <b>'+current.title+'</b>';if(current.type==='file'){embed.innerHTML='<audio id="player" controls autoplay src="'+current.url+'"></audio>';}
-else if(current.type==='youtube'){embed.innerHTML='<iframe src="https://www.youtube.com/embed/'+current.id+'?autoplay=1"></iframe>';}
+function playTrack(i){current=queue[i];now.innerHTML='🎵 Most szól: <b>'+current.title+'</b>';if(current.type==='youtube'){embed.innerHTML='<iframe src="https://www.youtube.com/embed/'+current.id+'?autoplay=1"></iframe>';}
 else if(current.type==='spotify'){embed.innerHTML='<iframe src="https://open.spotify.com/embed/track/'+current.id+'" allow="encrypted-media"></iframe>';}
 else if(current.type==='apple'){embed.innerHTML='<iframe src="'+current.url+'" allow="autoplay *; encrypted-media *;"></iframe>';}
 else embed.innerHTML='';}
-
-addFile.onclick=()=>{const f=file.files[0];if(!f)return alert('Válassz fájlt!');const u=URL.createObjectURL(f);queue.push({title:f.name,url:u,type:'file'});renderQueue();addMsg('🎶 Hozzáadta: '+f.name);};
 
 addLink.onclick=()=>{const l=url.value.trim();if(!l)return;let t={title:l,url:l,type:'link'};if(l.includes('youtube.com')||l.includes('youtu.be')){const id=l.split('v=')[1]?.split('&')[0]||l.split('/').pop();t={id,title:'YouTube zene',type:'youtube'};}
 else if(l.includes('spotify.com/track/')){const id=l.split('/track/')[1]?.split('?')[0];t={id,title:'Spotify zene',type:'spotify'};}
 else if(l.includes('music.apple.com')){t={url:l,title:'Apple Music zene',type:'apple'};}
 queue.push(t);renderQueue();addMsg('🎵 Link hozzáadva: '+l);url.value='';};
 
-play.onclick=()=>{const a=document.getElementById('player');if(a)a.play();};
-pause.onclick=()=>{const a=document.getElementById('player');if(a)a.pause();};
-
-// URL param (szimulált meghívó)
+// Lobby meghívó paraméter kezelése
 const params=new URLSearchParams(location.search);
-if(params.get('room')){room.value=params.get('room');addMsg('🟢 Beléptél a "'+room.value+'" lobbyba (offline)');}
+if(params.get('room')){room.value=params.get('room');addMsg('🟢 Beléptél a "'+room.value+'" lobbyba (vizuális mód)');}
 </script>
 </body>
 </html>
